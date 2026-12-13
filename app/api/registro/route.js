@@ -1,4 +1,4 @@
-import {roster,checkIn,json,eventId,addExtra} from '../../../lib/server.js';
+import {roster,checkIn,arrivalStatus,json,eventId,addExtra} from '../../../lib/server.js';
 import {publicPerson} from '../../../lib/core.js';
 import {findPeople,selectionToken,verifySelection} from '../../../lib/acreditacion.js';
 export const runtime='nodejs';export const dynamic='force-dynamic';
@@ -13,14 +13,15 @@ export async function POST(req){
    const found=findPeople(rows,b.nombre,b.empresa);
    return json({coincidencias:found.map(p=>({codigo:p.codigo,nombre:p.nombre,empresa:p.empresa,mesa:p.mesa,seleccion:selectionToken(p.codigo,secret,event)}))});
   }
-  if(b.accion==='confirmar'){
+  if(b.accion==='confirmar'||b.accion==='estado'){
    const code=verifySelection(b.seleccion,secret,event);if(!code)return json({error:'La búsqueda caducó. Vuelve a seleccionar a la participante.'},400);
    const {rows}=await roster();const p=rows.find(x=>x.codigo===code);if(!p)return json({error:'Participante no encontrada.'},404);
-   return json({participante:{...publicPerson(p,await checkIn(code)),estado:'APROBADA'}});
+   const result=b.accion==='estado'?await arrivalStatus(code):await checkIn(code);
+   return json({participante:{...publicPerson(p,result.fecha_hora),ya_registrada:result.ya_registrada,estado:result.ya_registrada?'YA REGISTRADA':'APROBADA'}});
   }
   if(b.accion==='agregar'){
-   const p=await addExtra(b);return json({participante:{...publicPerson(p,await checkIn(p.codigo)),estado:'INSCRITA'}});
+   const p=await addExtra(b);const result=await checkIn(p.codigo);return json({participante:{...publicPerson(p,result.fecha_hora),ya_registrada:result.ya_registrada,estado:result.ya_registrada?'YA REGISTRADA':'INSCRITA'}});
   }
   return json({error:'Acción inválida.'},400);
- }catch(e){const messages={DATOS_INVALIDOS:'Revisa nombre completo y empresa.',SIN_NOMINA:'Primero debe cargarse la nómina desde administración.',CUPO_MAXIMO:'Capacidad de registro alcanzada. Consulta al equipo.',CONFLICTO:'Hay varias altas simultáneas. Reintenta en unos segundos.'};return json({error:messages[e?.message]||'No se pudo guardar o consultar. Reintenta; si persiste, consulta a acreditación.'},e?.message==='DATOS_INVALIDOS'?400:503);}
+ }catch(e){console.error('registro_error',e?.name,e?.message==='CICLO_CAMBIO'?'CICLO_CAMBIO':'operacion_fallida');const messages={ALTA_ESCRITURA:"No se pudo actualizar la nómina privada. Verifica la conexión de Blob y reintenta desde Administración.",CICLO_CAMBIO:'Se reinició la asistencia. Vuelve a buscar y confirma nuevamente.',DATOS_INVALIDOS:'Revisa nombre completo y empresa.',SIN_NOMINA:'Primero debe cargarse la nómina desde administración.',CUPO_MAXIMO:'Capacidad de registro alcanzada. Consulta al equipo.',CONFLICTO:'Hay varias altas simultáneas. Reintenta en unos segundos.'};return json({error:messages[e?.message]||'No se pudo guardar o consultar. Reintenta; si persiste, consulta a acreditación.'},e?.message==='DATOS_INVALIDOS'?400:503);}
 }

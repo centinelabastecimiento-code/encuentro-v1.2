@@ -1,50 +1,22 @@
-# CENEVENTOS V5.0
+# CENEVENTOS V7 — reset y altas manuales
 
-Cambios principales respecto de V4:
+Actualización de V6. Conserva el proyecto Vercel, la nómina cifrada y los códigos CEN. No requiere Supabase, Node.js local ni cambios de variables.
 
-- Se eliminó el PIN del flujo público de acreditación.
-- La búsqueda ahora es predictiva: puedes escribir nombre o empresa y aparecen coincidencias.
-- Se agregó el logo de Centinela en la vista pública y de administrador.
-- Si la participante no aparece, se puede agregar desde el mismo portal público.
-- Al confirmar asistencia se muestra: nombre, estado (OK/APROBADA o INSCRITA), mesa asignada y un mapa con la ubicación de la mesa.
-- En el panel administrador se agregaron KPI de inscritas, asistieron, no asistieron y porcentaje de asistencia.
-- El administrador ahora tiene una ficha rápida por participante con ubicación de mesa y mapa destacado.
-- Se agregaron listas rápidas de “Asistieron” y “No asistieron”.
+## Actualizar
+1. En el administrador actual, exportar asistencia como respaldo y guardar en un lugar corporativo autorizado.
+2. Descomprimir el ZIP. Abrir GitHub Desktop, seleccionar el repositorio `encuentro-v1.2`, Repository → Show in Explorer.
+3. Copiar el contenido de la carpeta del ZIP al repositorio, reemplazar archivos existentes y conservar `.git`. No subir credenciales ni nóminas reales.
+4. Revisar cambios, Commit to main, Push origin. Confirmar que el nuevo despliegue de producción en Vercel esté Ready; usar el dominio permanente de producción, no URL de una versión anterior.
+5. Conservar `EVENT_ID`, `DATA_SECRET`, `ADMIN_PIN`, `ADMIN_PASSWORD` y las variables de conexión Blob ya operativas. La dependencia `@vercel/blob` se configura en ^2.4.0 para admitir OIDC. Mantener Blob Private.
 
-## Cómo actualizar
+## Reset de asistencias
+En Administración → Gestionar acreditación → Reset de asistencias. Descargar respaldo CSV y escribir REINICIAR para confirmar. Mantiene toda la nómina, códigos y mesas, incluidas altas manuales. Todos quedan pendientes en un ciclo nuevo. La generación original V6 continúa visible hasta ejecutar el primer reset. No se elimina el histórico de Blob: los ciclos anteriores permanecen en sus rutas originales; la interfaz exporta solo el ciclo vigente y no incorpora recuperación/consulta de ciclos anteriores. No reiniciar durante la acreditación ni después del evento si se necesita conservar el catastro vigente. Usar exclusivamente el despliegue actual (los despliegues antiguos desconocen el nuevo ciclo). Las solicitudes simultáneas al reset pueden requerir reintento.
 
-1. Descomprime este proyecto.
-2. Abre tu repositorio local en GitHub Desktop (`encuentro-v1.2`).
-3. Reemplaza los archivos existentes por esta versión, sin borrar la carpeta `.git`.
-4. Haz commit y push.
-5. Vercel desplegará la nueva versión automáticamente.
+## Alta manual
+Desde acreditación: nombre y empresa, confirma llegada y queda mesa pendiente. Desde Administración → Gestionar acreditación → Agregar participante: nombre, empresa, mesa opcional y casilla para registrar asistencia inmediatamente. Debe existir una nómina inicial. Duplicados por nombre+empresa normalizados no generan nuevo CEN. Si ya existe, el alta no cambia su mesa: editar desde la nómina. El nombre debe tener al menos dos palabras y seis caracteres. Si falla la escritura, revisar el mensaje y el log de alta. No se ha confirmado la causa del fallo original de altas en producción.
 
-## Variables
+## Doble acreditación
+Al seleccionar una persona ya presente se muestra YA REGISTRADA, fecha y hora de ingreso original (America/Santiago), mesa y plano. Si llegan confirmaciones concurrentes, el archivo de asistencia no se sobrescribe; se devuelve la hora original. La búsqueda pública sigue sin PIN y expone coincidencias de nombres/empresas/mesas y, al seleccionar, estado y hora; usar solo con autorización y supervisión. El PIN administrativo permanece obligatorio.
 
-Mantén las mismas variables de Vercel que ya tenías:
-
-- `ADMIN_PASSWORD`
-- `DATA_SECRET`
-- `BLOB_READ_WRITE_TOKEN`
-- `EVENT_ID`
-
-## Nota importante
-
-Eliminar el PIN hace que la búsqueda de nombres sea más rápida, pero también expone más la nómina a cualquiera que tenga acceso al enlace. Para reducir esto, la API devuelve un máximo de 8 coincidencias por búsqueda. Aun así, conviene usar el enlace solo en el contexto del evento.
-
-## Rutas
-
-- `/` o `/registro`: acreditación pública
-- `/admin`: administración privada
-
-# Actualización V6: acceso visible a Administración
-
-La página de acreditación incluye un botón Administración al final. Las participantes no necesitan PIN. El administrador ingresa un PIN privado de exactamente seis números, con ceros iniciales permitidos.
-
-En Vercel > Settings > Environment Variables, agrega `ADMIN_PIN` (solo seis números aleatorios, no una fecha ni 123456). Conserva `ADMIN_PASSWORD` (secreto independiente de al menos 24 caracteres), `DATA_SECRET`, `EVENT_ID` y `BLOB_READ_WRITE_TOKEN`. No uses `NEXT_PUBLIC_` para los secretos. El antiguo `EVENT_PIN` no se usa.
-
-El PIN se valida exclusivamente en el servidor. Las rutas de administración requieren una sesión firmada que caduca tras dos horas. El límite global es de diez intentos de acceso por ventana de cinco minutos, compartido por todos los administradores. El contador se guarda en Blob privado mediante escritura condicional; si el almacenamiento falla, el acceso se rechaza. Un tercero podría agotar el límite temporal; para uso real se recomienda añadir protección contra abuso mediante controles de Vercel autorizados por TI. Cerrar sesión elimina la sesión del navegador; cambiar ADMIN_PIN o ADMIN_PASSWORD e implementar el despliegue invalida los tokens anteriores de la nueva versión. No conservar despliegues anteriores accesibles sin revisar su seguridad.
-
-Sube primero la nueva variable, copia los archivos V6 en el repositorio local sin borrar .git, haz commit y push. Si no se despliega automáticamente, ejecuta Redeploy. No se requiere Node.js local ni crear otro Blob. Comprueba el acceso con PIN correcto e incorrecto y las API sin sesión, usando datos ficticios. La nómina y asistencias previas se mantienen si se conservan las variables de almacenamiento y evento.
-
-Pruebas: ocho pruebas unitarias aprobadas; no se ha probado la compilación Next.js completa, el contador concurrente con Blob real ni el despliegue. El plano sigue siendo referencial y la búsqueda pública sin PIN permite consultar coincidencias de la nómina y acreditar a otras personas; requiere supervisión y autorización corporativa.
+## Pruebas
+`npm test` ejecuta pruebas unitarias, con almacenamiento simulado para concurrencia, reset y altas. Falta compilación real y prueba en Vercel. Antes del evento: exportar respaldo, acreditar ficticias, repetir acreditación, probar alta manual y reset, verificar que las mesas y nómina se conservan y que los KPI pasan a cero. Preferir entorno de pruebas separado; el reset conserva las nuevas filas, incluso ficticias. Plano referencial de 20 mesas, no oficial. No modificar las claves de cifrado.
