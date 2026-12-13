@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {makeRoster,seal,unseal,publicPerson,equal} from '../lib/core.js';
+const rows=[{nombre:'Persona A',empresa:'Empresa A',mesa:1},{nombre:'Persona B',empresa:'Empresa B',mesa:2}];const secret='x'.repeat(32);
+test('CEN correlativo y claves distintas',()=>{const r=makeRoster(rows);assert.deepEqual(r.map(p=>p.codigo),['CEN001','CEN002']);assert.match(r[0].clave,/^[A-F0-9]{16}$/);assert.notEqual(r[0].clave,r[1].clave);assert.throws(()=>makeRoster([rows[0],rows[0]]));});
+test('cifrado y autenticación',()=>{const r=makeRoster(rows);const c=seal(r,secret,'prueba');assert(!c.includes('Persona A'));assert.deepEqual(unseal(c,secret,'prueba'),r);assert.throws(()=>unseal(c,'y'.repeat(32),'prueba'));assert.throws(()=>unseal(c,secret,'otro'));});
+test('respuesta pública no contiene clave ni cargo',()=>{const p=makeRoster(rows)[0];assert(!('clave' in publicPerson(p)));assert(!('cargo' in publicPerson(p)));assert(equal('a','a'));assert(!equal('a','b'));});

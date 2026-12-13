@@ -1,0 +1,4 @@
+import {roster,arrival,checkIn,validPin,json} from '../../../lib/server.js';
+import {equal,publicPerson} from '../../../lib/core.js';
+export const runtime='nodejs';export const dynamic='force-dynamic';
+export async function POST(req){try{const b=await req.json();const codigo=String(b.codigo??'').trim().toUpperCase(),clave=String(b.clave??'').trim().toUpperCase();if(!/^CEN\d{3,9}$/.test(codigo)||!/^([0-9A-F]{16})$/.test(clave)||!validPin(b.pin)||!['buscar','confirmar'].includes(b.accion))return json({error:'Código, clave o PIN incorrectos.'},401);const {rows}=await roster();const p=rows.find(x=>x.codigo===codigo);if(!p||!equal(p.clave,clave))return json({error:'Código, clave o PIN incorrectos.'},401);const fecha=b.accion==='confirmar'?await checkIn(codigo):await arrival(codigo);return json({participante:publicPerson(p,fecha)});}catch{return json({error:'No se pudo consultar o guardar. Reintenta; si persiste, consulta al equipo de acreditación.'},503);}}
