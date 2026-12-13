@@ -1,7 +1,8 @@
 const [base,admin,n='100']=process.argv.slice(2);
-if(!base||!admin)throw Error('Uso: npm run test:load -- URL ADMIN_PASSWORD 100');
+if(!base||!admin)throw Error('Uso: npm run test:load -- URL ADMIN_PIN 100');
 const root=base.replace(/\/$/,'');
-const r=await fetch(root+'/api/admin',{headers:{Authorization:`Bearer ${admin}`}});
+const login=await fetch(root+'/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:admin})});if(!login.ok)throw Error('Login rechazado');const {token}=await login.json();
+const r=await fetch(root+'/api/admin',{headers:{Authorization:`Bearer ${token}`}});
 if(!r.ok)throw Error('Admin rechazado');
 const d=await r.json();
 if(!d.evento.endsWith('-prueba'))throw Error('Solo eventos de prueba');
