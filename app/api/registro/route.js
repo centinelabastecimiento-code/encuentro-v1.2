@@ -1,4 +1,26 @@
-import {roster,arrival,checkIn,validPin,json} from '../../../lib/server.js';
-import {equal,publicPerson} from '../../../lib/core.js';
+import {roster,checkIn,json,eventId,addExtra} from '../../../lib/server.js';
+import {publicPerson} from '../../../lib/core.js';
+import {findPeople,selectionToken,verifySelection} from '../../../lib/acreditacion.js';
 export const runtime='nodejs';export const dynamic='force-dynamic';
-export async function POST(req){try{const b=await req.json();const codigo=String(b.codigo??'').trim().toUpperCase(),clave=String(b.clave??'').trim().toUpperCase();if(!/^CEN\d{3,9}$/.test(codigo)||!/^([0-9A-F]{16})$/.test(clave)||!validPin(b.pin)||!['buscar','confirmar'].includes(b.accion))return json({error:'Código, clave o PIN incorrectos.'},401);const {rows}=await roster();const p=rows.find(x=>x.codigo===codigo);if(!p||!equal(p.clave,clave))return json({error:'Código, clave o PIN incorrectos.'},401);const fecha=b.accion==='confirmar'?await checkIn(codigo):await arrival(codigo);return json({participante:publicPerson(p,fecha)});}catch{return json({error:'No se pudo consultar o guardar. Reintenta; si persiste, consulta al equipo de acreditación.'},503);}}
+export async function POST(req){
+ try{
+  if(Number(req.headers.get('content-length'))>12288)return json({error:'Solicitud demasiado grande.'},413);
+  const b=await req.json();
+  const secret=process.env.DATA_SECRET,event=eventId();
+  if(b.accion==='buscar'){
+   if((typeof b.nombre!=='string'||b.nombre.trim().length<3) && (typeof b.empresa!=='string'||b.empresa.trim().length<2)) return json({coincidencias:[]});
+   const {rows,etag}=await roster();if(!etag)return json({error:'La nómina todavía no está cargada.'},503);
+   const found=findPeople(rows,b.nombre,b.empresa);
+   return json({coincidencias:found.map(p=>({codigo:p.codigo,nombre:p.nombre,empresa:p.empresa,mesa:p.mesa,seleccion:selectionToken(p.codigo,secret,event)}))});
+  }
+  if(b.accion==='confirmar'){
+   const code=verifySelection(b.seleccion,secret,event);if(!code)return json({error:'La búsqueda caducó. Vuelve a seleccionar a la participante.'},400);
+   const {rows}=await roster();const p=rows.find(x=>x.codigo===code);if(!p)return json({error:'Participante no encontrada.'},404);
+   return json({participante:{...publicPerson(p,await checkIn(code)),estado:'APROBADA'}});
+  }
+  if(b.accion==='agregar'){
+   const p=await addExtra(b);return json({participante:{...publicPerson(p,await checkIn(p.codigo)),estado:'INSCRITA'}});
+  }
+  return json({error:'Acción inválida.'},400);
+ }catch(e){const messages={DATOS_INVALIDOS:'Revisa nombre completo y empresa.',SIN_NOMINA:'Primero debe cargarse la nómina desde administración.',CUPO_MAXIMO:'Capacidad de registro alcanzada. Consulta al equipo.',CONFLICTO:'Hay varias altas simultáneas. Reintenta en unos segundos.'};return json({error:messages[e?.message]||'No se pudo guardar o consultar. Reintenta; si persiste, consulta a acreditación.'},e?.message==='DATOS_INVALIDOS'?400:503);}
+}

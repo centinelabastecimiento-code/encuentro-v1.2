@@ -1,30 +1,38 @@
-# CENEVENTOS V3 — sin Supabase
-Next.js App Router, Vercel Blob **Private** y archivos JSON. No usa SQL, ni requiere Node instalado en el PC para publicar desde GitHub y Vercel.
+# CENEVENTOS V5.0
 
-## Privacidad y funcionamiento
-- La nómina real se carga exclusivamente desde `/admin`. Se cifra con AES-256-GCM antes de guardarla en un Blob privado. `DATA_SECRET` debe ser una contraseña generada aleatoriamente, independiente del acceso de administración. Guardar una copia segura: perderla impide recuperar la nómina. No cambiarla sin una migración de cifrado.
-- `lib/nomina-demo.js` contiene solo ejemplos ficticios; se importa únicamente en el servidor. Nunca introducir datos reales en JS, GitHub, `public`, ni variables `NEXT_PUBLIC_`.
-- Cada asistente tiene CEN001, CEN002, etc. y una clave aleatoria individual de 16 caracteres hexadecimales. Puede añadirse un PIN presencial común opcional. La clave individual es indispensable; no usar solo el código correlativo. Distribuir individualmente al acreditar. No garantiza identidad sin control presencial.
-- Cada asistencia crea un objeto privado distinto `ceneventos/<EVENT_ID>/asistencias/CEN001.json`, cuyo contenido es `{}`; la fecha de creación del objeto es la hora de registro. La escritura no permite sobrescritura. Si llega una solicitud duplicada, se devuelve la hora original comprobada en el almacén. El panel cruza esos códigos con la nómina. No se registra IP, RUT ni correo en los archivos de la aplicación. Vercel puede conservar metadatos operacionales según su servicio.
-- El administrador usa una contraseña aleatoria fuerte (mínimo 24 caracteres), enviada por HTTPS en la cabecera Authorization y conservada únicamente en memoria de la pestaña. No hay SSO ni MFA propios. Antes de producción, añadir controles corporativos y límites de solicitudes mediante Vercel Firewall/WAF si están disponibles. No usar datos reales sin autorización de TI y revisión de privacidad. Vercel sigue siendo un proveedor externo; este diseño no equivale a almacenamiento exclusivamente corporativo.
+Cambios principales respecto de V4:
 
-## Publicación desde el navegador (Windows sin Node)
-1. Extraer ZIP. Crear un repositorio **privado** en https://github.com/new. En Add file > Upload files, arrastrar el contenido de la carpeta descomprimida, conservando subcarpetas. `package.json` debe quedar en raíz. No cargar ZIP, Excel real, credenciales ni .env.local. Comprobar que las carpetas app, components, lib, public y scripts estén presentes; Commit changes.
-2. En https://vercel.com/new importar el repositorio. Framework Next.js, Root Directory `./`, Node.js 22.x, comandos predeterminados. Deploy. No se consultan los datos durante el build; el panel necesita las variables del siguiente paso para operar.
-3. En el proyecto Vercel > Storage > Create Database/Store > Blob, elegir **Private** (NO Public). Vincular al proyecto y seleccionar Production. Vercel añade BLOB_READ_WRITE_TOKEN automáticamente. Si la opción Private no aparece, no sustituirla por Public; consultar TI o disponibilidad del plan.
-4. En Settings > Environment Variables, añadir para Production:
-   - `ADMIN_PASSWORD`: generar una contraseña aleatoria de 24 o más caracteres con gestor de contraseñas autorizado.
-   - `DATA_SECRET`: generar una segunda contraseña aleatoria independiente, de al menos 32 caracteres; conservarla en lugar seguro.
-   - `EVENT_ID`: `mujeres-centinela-prueba` inicialmente.
-   - `EVENT_PIN`: opcional, PIN aleatorio de 6 o más caracteres para el acceso físico; omitir si no se utiliza.
-   - `BLOB_READ_WRITE_TOKEN`: verificar que se creó al vincular el Blob privado; no compartirlo.
-   Marcar credenciales como Secret/Sensitive cuando la interfaz lo permita. No usar prefijo NEXT_PUBLIC_.
-5. Deployments > menú del último despliegue > Redeploy. Las variables nuevas requieren redespliegue. Mantener previews sin acceso al almacenamiento real.
-6. Abrir `https://TU-DOMINIO.vercel.app/admin`. Introducir ADMIN_PASSWORD. Cargar `public/prueba-100.csv` o pulsar Cargar 3 ficticias (solo disponible en eventos terminados en -prueba). Exportar códigos y claves privadas. Abrir `/registro` en otro dispositivo, introducir CEN, clave y PIN si configurado, y confirmar. Verificar que aparezca en admin y que al repetir no cambie la hora. Comprobar que `/api/admin` sin autenticación responda 401 y que el código sin clave no revele la participante.
-7. Para la prueba de simultaneidad sin Node local, usar varios dispositivos con credenciales ficticias diferentes, o solicitar a TI ejecutar el script de carga en un entorno autorizado. El script `npm run test:load -- URL ADMIN_PASSWORD PIN 100` está diseñado solo para pruebas. Evitar pasar secretos reales por consola.
-8. Cuando TI apruebe uso y pruebas, cambiar `EVENT_ID` a `mujeres-centinela-2026` y redesplegar. Es un evento vacío separado. Cargar el Excel real desde `/admin`, nunca en GitHub. Excel primera hoja: Nombre, Empresa, Mesa (Cargo opcional). Se admiten .xlsx y .csv, hasta 1.000 filas y 1 MB. La importación inicial no reemplaza una nómina existente para preservar códigos; corregir datos y mesas individualmente. Homónimas con nombre y empresa idénticos se rechazan y deben distinguirse antes de importar.
-9. Exportar invitaciones confidenciales y entregar cada clave a su titular. Programar todos los NFC y QR con la misma URL `/registro`; no incluir claves ni PIN en el enlace. Verificar red del salón y respaldo manual. El mapa es ilustrativo de 20 mesas; ajustar `lib/event.js` con plano oficial antes de afirmar que refleja el salón. El programa detallado también queda pendiente.
-10. Al finalizar, descargar el CSV de asistencia, guardarlo en entorno corporativo autorizado y acordar plazo de retención. Eliminar archivos del evento en el panel Blob cuando corresponda, previa autorización y respaldo. No borrar `DATA_SECRET` antes de exportar. Rotar contraseña administrativa si se comparte accidentalmente.
+- Se eliminó el PIN del flujo público de acreditación.
+- La búsqueda ahora es predictiva: puedes escribir nombre o empresa y aparecen coincidencias.
+- Se agregó el logo de Centinela en la vista pública y de administrador.
+- Si la participante no aparece, se puede agregar desde el mismo portal público.
+- Al confirmar asistencia se muestra: nombre, estado (OK/APROBADA o INSCRITA), mesa asignada y un mapa con la ubicación de la mesa.
+- En el panel administrador se agregaron KPI de inscritas, asistieron, no asistieron y porcentaje de asistencia.
+- El administrador ahora tiene una ficha rápida por participante con ubicación de mesa y mapa destacado.
+- Se agregaron listas rápidas de “Asistieron” y “No asistieron”.
 
-## Pruebas y límites
-`npm test` ejecuta pruebas unitarias de códigos, cifrado y respuesta pública. Requiere Node solamente para pruebas locales; Vercel lo proporciona para el build. No se ha podido instalar dependencias ni ejecutar next build o una prueba real de Blob desde el entorno de creación. El SDK se configura con la API documentada de Vercel Blob privado (`get`, `put`, `list`, `ifMatch`, `useCache:false`). Validar en Vercel y no usar datos reales antes. La carga concurrente, costos y frescura de listado deben comprobarse. La nómina no se puede volver a importar en el mismo evento ni agregar nuevas filas desde la interfaz actual. Sin editor de plano, encuesta, SSO ni limitador distribuido propio. Para datos que no puedan salir de la empresa, solicitar un alojamiento corporativo y una integración aprobada (p.ej. Microsoft Lists/SharePoint); no utilizar esta variante con datos reales.
+## Cómo actualizar
+
+1. Descomprime este proyecto.
+2. Abre tu repositorio local en GitHub Desktop (`encuentro-v1.2`).
+3. Reemplaza los archivos existentes por esta versión, sin borrar la carpeta `.git`.
+4. Haz commit y push.
+5. Vercel desplegará la nueva versión automáticamente.
+
+## Variables
+
+Mantén las mismas variables de Vercel que ya tenías:
+
+- `ADMIN_PASSWORD`
+- `DATA_SECRET`
+- `BLOB_READ_WRITE_TOKEN`
+- `EVENT_ID`
+
+## Nota importante
+
+Eliminar el PIN hace que la búsqueda de nombres sea más rápida, pero también expone más la nómina a cualquiera que tenga acceso al enlace. Para reducir esto, la API devuelve un máximo de 8 coincidencias por búsqueda. Aun así, conviene usar el enlace solo en el contexto del evento.
+
+## Rutas
+
+- `/` o `/registro`: acreditación pública
+- `/admin`: administración privada
