@@ -15,15 +15,15 @@ hook.deregister();
 const raw=(nombre,mesa,empresa='AMSA')=>({nombre,mesa,empresa});
 test('integra nómina histórica, altas, edición, recarga y asistencia sin sobrescribir archivo base',async()=>{
  const base='ceneventos/integracion-prueba/nomina.json';
- const original=seal(makeRoster([raw('Ana Pérez',1),raw('María Soto',1)]),process.env.DATA_SECRET,process.env.EVENT_ID);
+ const original=seal(makeRoster([raw('Ana Pérez',3),raw('María Soto',1)]),process.env.DATA_SECRET,process.env.EVENT_ID);
  const initial=await blob.put(base,original);const first=await server.checkIn('CEN001');
  const extra=await server.addExtra(raw('Carolina Rojas',3),{admin:true});await server.checkIn(extra.codigo);
  const updated=await server.importRoster([raw('ANA PEREZ',2),raw('Carolina Rojas',4),raw('Daniela Torres',2)]);
- assert.deepEqual(updated,{creados:1,actualizados:2,sinCambios:0,total:4});
+ assert.deepEqual(updated,{creados:1,actualizados:2,sinCambios:0,total:4,protocolarOmitidas:0});
  await server.editPerson('CEN003',{mesa:5});const roster=await server.roster();
  assert.equal(roster.rows.find(p=>p.codigo==='CEN003').mesa,5);assert.equal(roster.rows.find(p=>p.codigo===extra.codigo).mesa,4);
  assert.equal((await server.arrivalStatus('CEN001')).fecha_hora,first.fecha_hora);assert.equal((await server.arrivals()).size,2);
  const unchanged=await server.importRoster([raw('Daniela Torres',5)]);assert.equal(unchanged.sinCambios,1);
  assert.equal((await blob.get(base)).blob.etag,initial.etag);assert.equal(await new Response((await blob.get(base)).stream).text(),original);
- assert.equal((await blob.list({prefix:'ceneventos/integracion-prueba/control/asignacion-mesas.lock.json'})).blobs.length,0);
+ await assert.rejects(server.editPerson('CEN002',{mesa:2}),/MESA_PROTOCOLAR/);await assert.rejects(server.addExtra(raw('Persona Nueva',1),{admin:true}),/MESA_PROTOCOLAR/);const protocol=await server.importRoster([raw('María Soto',4),raw('Persona Nueva',1)]);assert.equal(protocol.protocolarOmitidas,2);assert.equal((await server.roster()).rows.find(p=>p.codigo==='CEN002').mesa,1);assert.equal((await blob.list({prefix:'ceneventos/integracion-prueba/control/asignacion-mesas.lock.json'})).blobs.length,0);
 });
