@@ -12,3 +12,6 @@
 .seat-protocol{background:#f6f0e4;border-color:#cfbc8f}.seat-protocol .pill{background:#e9dfc7;color:#685223}
 
 .compact-actions{display:flex;gap:6px;flex-wrap:wrap}.remove-person{background:#fff;color:#982d2d;border-color:#e4b9b9}.remove-person:hover{background:#fff0ed}.archive-confirm{margin:14px 0;padding:16px;border:1px solid #e2c2b5;border-radius:12px;background:#fffaf7}.archive-confirm .toolbar{justify-content:flex-start}
+
+/* Plano personalizado solo en confirmación de asistencia */
+.arrival-map{border:1px solid #d8e5e4;border-radius:14px;padding:12px;margin:14px 0;background:#f7fbfa}.arrival-map-heading{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.arrival-map-heading h3{margin:4px 0 0;color:#193b40;font-size:19px}.map-badge{background:#dff3e8;color:#006b4c;border-radius:8px;padding:7px 11px;font-size:14px;font-weight:800}.arrival-plan{display:block;width:100%;height:auto;margin-top:10px}.map-legend{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:12px;color:#476667;text-align:left}.map-dot{width:12px;height:12px;border-radius:50%;background:#006b4c;flex:none}@media(max-width:480px){.arrival-map{padding:8px}.arrival-map-heading h3{font-size:17px}.map-badge{font-size:12px;padding:5px 8px}}

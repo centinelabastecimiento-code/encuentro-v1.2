@@ -1,2 +1,29 @@
-import {event,tables} from '../lib/event';
-export default function Salon({mesa,counts={},disponibilidad=[]}){return <section className="card"><h2>{mesa?`Ubicación de la mesa ${String(mesa).padStart(2,'0')}`:'Plano del salón'}</h2>{!event.layoutConfirmed&&<p className="notice">Distribución referencial. Ajusta las posiciones cuando tengas el plano oficial del salón.</p>}{mesa&&!tables.some(t=>t.id===mesa)?<p>Consulta con el equipo de acreditación la ubicación de tu mesa.</p>:<svg className="plan" viewBox="0 0 455 490" role="img" aria-label="Plano ilustrativo de mesas"><rect x="5" y="5" width="445" height="480" rx="14" fill="#f1f6f5" stroke="#c8dcdb"/><rect x="80" y="18" width="295" height="35" rx="5" fill="#084d59"/><text x="227" y="41" textAnchor="middle" fill="white" fontSize="14">ESCENARIO</text>{tables.map(t=>{const cupo=disponibilidad.find(m=>m.mesa===t.id);const color=mesa===t.id?'#006d70':cupo?cupo.libres>0?'#b7e6ce':'#f2c8bc':'#d7e5e3';return <g key={t.id}>{Array.from({length:t.capacidad},(_,j)=><circle key={j} cx={t.x+31*Math.cos(j*2*Math.PI/t.capacidad)} cy={t.y+31*Math.sin(j*2*Math.PI/t.capacidad)} r="5" fill={mesa===t.id?'#12b886':'#b5c9c9'}/>)}<circle cx={t.x} cy={t.y} r="23" fill={color} stroke={mesa===t.id?'#12b886':'transparent'} strokeWidth="4"/><text x={t.x} y={t.y+(cupo?0:4)} textAnchor="middle" fontSize="12" fontWeight="700" fill={mesa===t.id?'white':'#264e52'}>{String(t.id).padStart(2,'0')}</text>{cupo&&<text x={t.x} y={t.y+13} textAnchor="middle" fontSize="10" fill="#264e52">{cupo.libres} libres</text>}</g>})}<rect x="174" y="455" width="107" height="25" rx="4" fill="#084d59"/><text x="227" y="472" textAnchor="middle" fill="white" fontSize="11">ENTRADA</text></svg>}{disponibilidad.length>0&&<p className="small">Verde: disponible · Rojo: completa · Números: cupos libres según reservas.</p>}</section>}
+import {tables} from '../lib/event.js';
+
+// Solo se utiliza después de acreditar. No expone nombres ni ocupación de otras mesas.
+export default function Salon({mesa}) {
+ const id=Number(mesa);
+ const target=tables.find(t=>t.id===id);
+ if(!target)return <p className="notice">Consulta al equipo de acreditación la ubicación de tu mesa.</p>;
+ const label=`Mesa ${String(id).padStart(2,'0')}`;
+ return <section className="arrival-map" aria-label={`Ubicación de la ${label}`}>
+  <div className="arrival-map-heading"><div><div className="eyebrow">UBICACIÓN EN EL SALÓN</div><h3>Encuentra tu mesa</h3></div><span className="map-badge">{label}</span></div>
+  <svg className="arrival-plan" viewBox="0 0 760 535" role="img" aria-label={`Plano actual del salón: ${label} destacada. Escenario arriba y entrada abajo.`}>
+   <rect x="12" y="12" width="736" height="480" rx="8" fill="#fff"/>
+   <path d="M350 492 H12 V12 H748 V492 H410" fill="none" stroke="#527678" strokeWidth="3"/>
+   <path d="M12 20 Q12 12 20 12 H740 Q748 12 748 20 V48 H12 Z" fill="#d1ece8"/>
+   <path d="M12 48 H748" stroke="#527678" strokeWidth="2"/>
+   <text x="380" y="36" textAnchor="middle" fontSize="18" fontWeight="800" fill="#185459">ESCENARIO</text>
+   {tables.map(t=>{const active=t.id===id;return <g key={t.id}>
+    {active&&<circle cx={t.x} cy={t.y} r="49" fill="#ddf5e9" stroke="#13865c" strokeWidth="3" strokeDasharray="5 4"/>}
+    <circle cx={t.x} cy={t.y} r="30" fill={active?'#006b4c':t.protocolar?'#edf1f1':'#d2e7e6'} stroke={active?'#00543d':'#789b9d'} strokeWidth={active?4:2}/>
+    <text x={t.x} y={t.y+7} textAnchor="middle" fontSize="23" fontWeight="800" fill={active?'white':'#284f54'}>{t.id}</text>
+    {t.protocolar&&<text x={t.x} y={t.y+65} textAnchor="middle" fontSize="12" fontWeight="700" fill="#526d70">PROTOCOLAR</text>}
+    {active&&!t.protocolar&&<text x={t.x} y={t.y+45} textAnchor="middle" fontSize="15" fontWeight="800" fill="#006b4c">TU MESA</text>}
+   </g>})}
+   <path d="M380 515 V472 M366 487 L380 470 L394 487" stroke="#bb743d" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+   <text x="380" y="530" fontSize="15" fontWeight="800" fill="#92592e" textAnchor="middle">ENTRADA</text>
+  </svg>
+  <p className="map-legend"><span className="map-dot" aria-hidden="true"/> Tu mesa está resaltada en verde. El escenario está al fondo.</p>
+ </section>;
+}
