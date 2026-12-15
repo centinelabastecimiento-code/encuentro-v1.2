@@ -1,6 +1,6 @@
-# CENEVENTOS V7.7 – Ubicación de mesa al acreditar
+# CENEVENTOS V7.8 – Distribución y consulta de ejecutivos
 
-## Actualización desde V7.6
+## Actualización desde V7.7
 1. Desde Administración, exporta un respaldo CSV de la asistencia actual.
 2. Descomprime el ZIP. En GitHub Desktop selecciona `encuentro-v1.2` y Repository → Show in Explorer.
 3. Copia el contenido de esta carpeta sobre el repositorio. No borres `.git` ni subas credenciales o nóminas reales a GitHub.
@@ -12,7 +12,7 @@
 - La primera importación carga todas las mesas. En recargas, Mesa 1 protocolar se mantiene sin cambios (no se añaden, editan ni retiran integrantes).
 - Para las demás mesas, la recarga conserva los códigos CEN de coincidencias por nombre y empresa (normalizados), cambia sus mesas, incorpora nuevas personas y archiva las personas importadas que ya no estén en el archivo. Las altas de origen manual/adicional activas se mantienen aunque no aparezcan en Excel. Si una fila aparece con mesa 1 y no pertenecía a protocolo, se omite esa modificación; si ya estaba activa, conserva su asignación.
 - Si una persona archivada vuelve a aparecer en el Excel, se reactiva con su código y asistencia original del ciclo actual.
-- Se comprueba la capacidad del conjunto activo antes de guardar; las mesas generales tienen 10 cupos operativos en las mesas 2–16 y 8 en la mesa 17. Si hay exceso real por altas manuales conservadas, corrige la distribución o retira las altas erróneas desde Administración. El plano del 15/12 muestra 17 mesas y 8 sillas físicas por mesa. Se conservan los límites operativos anteriores de 10 para las mesas 1–16 y se añade la 17 con 8; confirmar y reconciliar los cupos reales antes del evento.
+- Capacidad física confirmada: 17 mesas de 8 lugares, 136 puestos en total (128 generales y 8 de protocolo). No se eliminan ni mueven automáticamente asignaciones previas: se muestran los excesos en Administración y se bloquean nuevas asignaciones a mesas llenas. La recarga de la nómina oficial exige corregir los excesos de las mesas generales antes de guardar.
 - Una modificación de nombre o empresa que no coincide con la identidad anterior puede crear una persona nueva. Si necesitas conservar el código y asistencia, corrige primero la identidad desde Editar. Las altas manuales previas también deben revisarse si cambió su identidad.
 
 ## Eliminar / restaurar
@@ -21,13 +21,12 @@ En Administración → Nómina y asistencia, busca la persona y pulsa Eliminar. 
 ## Persistencia
 La nómina base, altas independientes y snapshots de cambios se conservan cifrados en Blob privado. Las bajas son lógicas, con fecha y motivo, y el código no se reutiliza. Las asistencias no se borran. Los registros de ciclos anteriores a un Reset permanecen en Blob, pero esta interfaz exporta solo las horas del ciclo actual, no un informe consolidado de todos los resets. Respalda el CSV antes de cada reset. No se modifica la configuración de autenticación. La acreditación pública sin PIN sigue permitiendo consultar coincidencias de nombres; requiere autorización y supervisión presencial.
 
-## Validación
-`npm test`: 34 pruebas de la lógica existente y la distribución actual, incluyendo la situación de 11 asignaciones antiguas en Mesa 13 y 9 en el Excel nuevo, archivo de dos personas, preservación de manuales y protocolo, restauración y almacenamiento simulado. Se verificó sintaxis JS/JSX con el parser de TypeScript. Compilación Next.js y funcionamiento real de Blob pendientes de comprobar en Vercel. Prueba primero en un evento separado con datos ficticios. No cambies DATA_SECRET ni EVENT_ID del evento existente.
+## Cambios V7.8
+- Botón Ver mapa de distribución en la pantalla principal, con vista exclusiva del plano, sin datos personales. Conserva las cuatro filas del plano, escenario, entrada y ocho sillas por mesa. La confirmación individual sigue destacando la mesa asignada.
+- Acceso directo a Consulta de mesas · Ejecutivos desde acreditación y desde Administración. Requiere PIN administrativo para no publicar una lista de ejecutivos. El directorio permite buscar nombre, empresa o mesa, filtrar ejecutivos, protocolo o todas las personas, y ver la ubicación de la mesa sin acreditar a nadie. El listado se pagina de ocho en ocho.
+- El Excel de tres columnas (Nombre, Empresa, Mesa) sigue siendo válido. Para identificar ejecutivos, en Administración elige Todas las personas, busca a cada ejecutivo y edita Tipo invitado a Ejecutivo; también puedes agregar una cuarta columna opcional Tipo invitado al Excel completo (Ejecutivo, Invitada, Empleabilidad, Back Up u Otro). Internamente se conserva en el campo cargo existente. No incluyas simultáneamente Cargo y Tipo invitado. Una recarga de tres columnas conserva las categorías existentes. Protocolo se identifica por Mesa 1, sin modificar a sus integrantes. No se supone que todas las personas de AMSA sean ejecutivos.
+- La nómina oficial se mantiene como antes: no se importa un Excel parcial para clasificar ejecutivos. No es necesario recargar si prefieres clasificar individualmente. No se modifica ningún dato por visitar el mapa o buscar en el directorio.
+- Se conserva el administrador compacto, sin mapa permanente; el mapa general abre aparte y el individual solo se abre a petición.
 
-## Cambios V7.7
-- La confirmación pública muestra el número de la mesa y el plano actual con esa mesa destacada, tanto para primeras asistencias como para personas ya registradas.
-- Plano redibujado con las cuatro filas de la imagen entregada (3–2–1–4–5; 6–7–8–9; 10–11–12–13; 14–15–16–17), escenario y entrada. No se representan sillas para no confundir capacidad física con los cupos del sistema.
-- Sin mesa: se muestra una indicación de consultar con el equipo organizador. Si una mesa antigua queda fuera del plano, se indica consultar a acreditación.
-- La mesa 17 se habilita también en el selector y en la ocupación. La mesa 1 sigue protegida.
-- El administrador permanece compacto, sin plano de ubicación. No se modifican las rutas de almacenamiento, los códigos CEN ni las asistencias.
-- Antes de publicar, exporta respaldo y confirma las sillas físicas: 17 × 8 en el plano no equivale a los cupos operativos previos.
+## Validación
+36 pruebas automatizadas aprobadas, incluyendo persistencia simulada, clasificación, conservación de categorías, capacidad de ocho y bloqueo de última silla. La compilación completa y la conexión al Vercel real no se han probado aquí. Exporta un CSV antes de actualizar; después revisa las advertencias de mesas que superen ocho lugares y comprueba la acreditación en un entorno de pruebas. No cambies las variables ni reinicies asistencia para actualizar.

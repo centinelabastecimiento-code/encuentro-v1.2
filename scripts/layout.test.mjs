@@ -9,7 +9,7 @@ test('plano actual conserva orden de las cuatro filas y 17 mesas únicas',()=>{
  assert.equal(tables.find(t=>t.id===17).y,435);
  assert.equal(tables.find(t=>t.id===13).x,520);
 });
-test('mesa 17 tiene 8 cupos; capacidades anteriores y protocolo se conservan',()=>{
- const a=seatAvailability([]);assert.equal(a.length,17);assert.equal(a[16].capacidad,8);assert.equal(a[16].libres,8);assert.equal(a[12].capacidad,10);assert.equal(a[0].libres,0);
+test('17 mesas de 8 cupos; protocolo no ofrece cupos',()=>{
+ const a=seatAvailability([]);assert.equal(a.length,17);assert.equal(a[16].capacidad,8);assert.equal(a[16].libres,8);assert.ok(a.every(t=>t.capacidad===8));assert.equal(a.reduce((n,t)=>n+t.libres,0),128);assert.equal(a[0].libres,0);
  const rows=Array.from({length:8},()=>({mesa:17}));assert.throws(()=>assertSeat(rows,17),/MESA_LLENA/);
 });

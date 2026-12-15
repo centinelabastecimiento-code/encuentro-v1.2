@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {guestGroup,directoryRows} from '../lib/guest-types.js';
+import {planImport,applyOverrides} from '../lib/roster-updates.js';
+const rows=[{codigo:'CEN001',nombre:'Ana Pérez',empresa:'AMSA',mesa:2,cargo:'Ejecutiva'},{codigo:'CEN002',nombre:'Juan Soto',empresa:'AMSA',mesa:3,cargo:''},{codigo:'CEN003',nombre:'María Torres',empresa:'Otra',mesa:1,cargo:''}];
+test('directorio distingue ejecutivo explícito y protocolo sin inferir por empresa',()=>{assert.deepEqual(rows.map(guestGroup),['ejecutivos','otros','protocolo']);assert.deepEqual(directoryRows(rows,'perez','ejecutivos').map(p=>p.codigo),['CEN001']);assert.equal(directoryRows(rows,'AMSA','todos').length,2);assert.equal(directoryRows(rows,'','prioritarios').length,2);});
+test('importación de tres columnas conserva categoría y columna opcional la actualiza',()=>{const r=planImport(rows,rows.map(({nombre,empresa,mesa})=>({nombre,empresa,mesa})));assert.equal(r.changes.length,0);const s=planImport(rows,rows.map(({nombre,empresa,mesa})=>({nombre,empresa,mesa,...(mesa===3?{cargo:'Ejecutivo'}:{})})));assert.equal(guestGroup(applyOverrides(rows,s.changes)[1]),'ejecutivos');});
