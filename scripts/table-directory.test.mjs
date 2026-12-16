@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {tableDirectory} from '../lib/table-directory.js';
+const rows=[{nombre:'Ana Pérez',empresa:'AMSA',mesa:1,codigo:'CEN001',clave:'secreto',fecha_hora:'hora',cargo:'Ejecutivo'},{nombre:'Beatriz Soto',empresa:'AMSA',mesa:2},{nombre:'Carla Pérez',empresa:'Otra',mesa:3,archivado_en:'fecha'}];
+test('consulta pública incluye protocolo e invitadas, sin campos privados ni archivadas',()=>{assert.deepEqual(tableDirectory(rows,'amsa'),[{nombre:'Ana Pérez',empresa:'AMSA',mesa:1},{nombre:'Beatriz Soto',empresa:'AMSA',mesa:2}]);assert.deepEqual(tableDirectory(rows,'perez'),[{nombre:'Ana Pérez',empresa:'AMSA',mesa:1}]);assert.equal(rows[0].fecha_hora,'hora');});
+test('consulta exige tres caracteres y limita resultados',()=>{assert.deepEqual(tableDirectory(rows,'an'),[]);assert.equal(tableDirectory(Array.from({length:20},(_,i)=>({nombre:`Persona ${i}`,empresa:'AMSA',mesa:2})),'amsa').length,8);});

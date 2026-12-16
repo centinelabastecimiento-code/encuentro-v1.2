@@ -24,6 +24,6 @@ export default function Salon({mesa=null}) {
    <path d="M380 515 V472 M366 487 L380 470 L394 487" stroke="#bb743d" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
    <text x="380" y="530" fontSize="15" fontWeight="800" fill="#92592e" textAnchor="middle">ENTRADA</text>
   </svg>
-  <p className="map-legend">{target?<><span className="map-dot" aria-hidden="true"/> Tu mesa está resaltada en verde. El escenario está al fondo.</>:<>17 mesas · 8 sillas por mesa · 136 puestos. Mesa 1 protocolar.</>}</p>
+  <p className="map-legend">{target?<><span className="map-dot" aria-hidden="true"/> Tu mesa está resaltada en verde. El escenario está al fondo.</>:<>17 mesas · máximo 9 personas por mesa. El plano muestra 8 sillas por mesa; confirma la silla adicional. Mesa 1 protocolar.</>}</p>
  </section>;
 }
