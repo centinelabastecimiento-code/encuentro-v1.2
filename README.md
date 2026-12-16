@@ -1,6 +1,6 @@
-# CENEVENTOS V7.9 – Consulta pública de mesas
+# CENEVENTOS V7.10 – Administración simplificada
 
-## Actualización desde V7.8
+## Actualización desde V7.9
 1. Desde Administración, exporta un respaldo CSV de la asistencia actual.
 2. Descomprime el ZIP. En GitHub Desktop selecciona `encuentro-v1.2` y Repository → Show in Explorer.
 3. Copia el contenido de esta carpeta sobre el repositorio. No borres `.git` ni subas credenciales o nóminas reales a GitHub.
@@ -21,11 +21,12 @@ En Administración → Nómina y asistencia, busca la persona y pulsa Eliminar. 
 ## Persistencia
 La nómina base, altas independientes y snapshots de cambios se conservan cifrados en Blob privado. Las bajas son lógicas, con fecha y motivo, y el código no se reutiliza. Las asistencias no se borran. Los registros de ciclos anteriores a un Reset permanecen en Blob, pero esta interfaz exporta solo las horas del ciclo actual, no un informe consolidado de todos los resets. Respalda el CSV antes de cada reset. No se modifica la configuración de autenticación. La acreditación pública sin PIN sigue permitiendo consultar coincidencias de nombres; requiere autorización y supervisión presencial.
 
-## Cambios V7.9
+## Cambios V7.10
+- Se retira por completo de Administración la tarjeta Consulta rápida / Mesas de ejecutivos y protocolo y su botón de acceso. Se mantienen la nómina, filtros, edición, ocupación, mapa y buscador público.
 - Botón Ver mapa de distribución en la pantalla principal, con vista exclusiva del plano, sin datos personales. Conserva las cuatro filas del plano, escenario, entrada y ocho sillas por mesa. La confirmación individual sigue destacando la mesa asignada.
-- Acceso público Buscar mi mesa desde la pantalla principal, en /consulta, sin PIN y sin registrar asistencia. Busca a cualquier persona activa por nombre o empresa (mínimo 3 caracteres, máximo 8 resultados). Muestra únicamente nombre, empresa y mesa, con mapa destacado al seleccionar. La consulta administrativa por categorías se conserva. No se necesita reclasificar ni recargar la nómina. La consulta pública permite a terceros averiguar nombres, empresas y mesas; no es una medida de autenticación ni limita de forma robusta la enumeración. Utilizar solo con autorización corporativa.
-- El Excel de tres columnas (Nombre, Empresa, Mesa) sigue siendo válido. Para identificar ejecutivos, en Administración elige Todas las personas, busca a cada ejecutivo y edita Tipo invitado a Ejecutivo; también puedes agregar una cuarta columna opcional Tipo invitado al Excel completo (Ejecutivo, Invitada, Empleabilidad, Back Up u Otro). Internamente se conserva en el campo cargo existente. No incluyas simultáneamente Cargo y Tipo invitado. Una recarga de tres columnas conserva las categorías existentes. Protocolo se identifica por Mesa 1, sin modificar a sus integrantes. No se supone que todas las personas de AMSA sean ejecutivos.
-- La nómina oficial se mantiene como antes: no se importa un Excel parcial para clasificar ejecutivos. No es necesario recargar si prefieres clasificar individualmente. No se modifica ningún dato por visitar el mapa o buscar en el directorio.
+- Acceso público Buscar mi mesa desde la pantalla principal, en /consulta, sin PIN y sin registrar asistencia. Busca a cualquier persona activa por nombre o empresa (mínimo 3 caracteres, máximo 8 resultados). Muestra únicamente nombre, empresa y mesa, con mapa destacado al seleccionar. No se necesita reclasificar ni recargar la nómina. La consulta pública permite a terceros averiguar nombres, empresas y mesas; no es una medida de autenticación ni limita de forma robusta la enumeración. Utilizar solo con autorización corporativa.
+- El Excel de tres columnas (Nombre, Empresa, Mesa) sigue siendo válido. Para identificar ejecutivos, en Administración → Nómina y asistencia, busca a cada ejecutivo y edita Tipo invitado a Ejecutivo; también puedes agregar una cuarta columna opcional Tipo invitado al Excel completo (Ejecutivo, Invitada, Empleabilidad, Back Up u Otro). Internamente se conserva en el campo cargo existente. No incluyas simultáneamente Cargo y Tipo invitado. Una recarga de tres columnas conserva las categorías existentes. Protocolo se identifica por Mesa 1, sin modificar a sus integrantes. No se supone que todas las personas de AMSA sean ejecutivos.
+- La nómina oficial se mantiene como antes: no se importa un Excel parcial para clasificar ejecutivos. No es necesario recargar si prefieres clasificar individualmente. No se modifica ningún dato por visitar el mapa o usar el buscador público.
 - Se conserva el administrador compacto, sin mapa permanente; el mapa general abre aparte y el individual solo se abre a petición.
 
 ## Validación
