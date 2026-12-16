@@ -1,4 +1,17 @@
-# CENEVENTOS V8.0 – Nómina oficial completa y protocolo editable
+# CENEVENTOS V8.1 – Corrección de acceso administrador
+
+Actualiza copiando esta carpeta sobre el repositorio existente (conserva `.git`), Commit to main y Push origin. Espera Ready y abre el dominio de producción. Mantén las variables existentes, especialmente DATA_SECRET, EVENT_ID y la conexión Blob. No se debe usar Reset ni volver a importar para esta corrección.
+
+- El PIN sigue siendo el mismo ADMIN_PIN de seis dígitos. Se toleran espacios exteriores en la variable. No hay PIN predeterminado ni acceso sin PIN.
+- ADMIN_PASSWORD sigue siendo el secreto preferido. Si falta o no cumple la longitud mínima, se deriva una clave de sesión separada mediante HMAC a partir del DATA_SECRET existente (mínimo 32 caracteres). No se cambia el cifrado de la nómina.
+- El control persistente de intentos usa archivos nuevos por cada intento, sin sobrescribir. Máximo global de diez intentos por ventana de cinco minutos, con bloqueo seguro si Blob falla. El cambio de formato deja de contar los intentos del formato anterior.
+- Se distinguen errores de configuración, PIN incorrecto, límite de intentos, Blob y carga del panel. No se registran claves ni PIN en logs.
+- Si aún falla, revisa el mensaje específico del formulario y el despliegue de producción. No elimines Blob ni cambies DATA_SECRET.
+- 42 pruebas automatizadas aprobadas en entorno local con almacenamiento simulado. Compilación Next.js y conexión a Vercel real pendientes.
+
+## Funcionalidades conservadas de V8.0
+
+
 
 ## Actualización desde V7.9
 1. Desde Administración, exporta un respaldo CSV de la asistencia actual.
@@ -20,7 +33,7 @@
 En Administración → Nómina y asistencia, busca la persona y pulsa Eliminar. Confirma la acción. Se retira de búsqueda pública, KPI, exportación activa y cupos; no se destruyen sus datos ni asistencias. Mesa 1 también puede editarse o eliminarse desde Administración. La sección visible de histórico, su exportación y el botón de restauración se retiraron del administrador por solicitud. El archivo privado se conserva y la exportación normal incluye la nómina activa. Si la persona sigue en un Excel que se vuelve a importar, se reactivará. Retírala también del Excel oficial si fue un error.
 
 ## Persistencia
-La nómina base, altas independientes y snapshots de cambios se conservan cifrados en Blob privado. Las bajas son lógicas, con fecha y motivo, y el código no se reutiliza. Las asistencias no se borran. Los registros de ciclos anteriores a un Reset permanecen en Blob, pero esta interfaz exporta solo las horas del ciclo actual, no un informe consolidado de todos los resets. Respalda el CSV antes de cada reset. No se modifica la configuración de autenticación. La acreditación pública sin PIN sigue permitiendo consultar coincidencias de nombres; requiere autorización y supervisión presencial.
+La nómina base, altas independientes y snapshots de cambios se conservan cifrados en Blob privado. Las bajas son lógicas, con fecha y motivo, y el código no se reutiliza. Las asistencias no se borran. Los registros de ciclos anteriores a un Reset permanecen en Blob, pero esta interfaz exporta solo las horas del ciclo actual, no un informe consolidado de todos los resets. Respalda el CSV antes de cada reset. La configuración de autenticación V8.1 se explica arriba. La acreditación pública sin PIN sigue permitiendo consultar coincidencias de nombres; requiere autorización y supervisión presencial.
 
 ## Cambios V7.9
 - Botón Ver mapa de distribución en la pantalla principal, con vista exclusiva del plano, sin datos personales. Conserva las cuatro filas del plano, escenario, entrada y ocho sillas por mesa. La confirmación individual sigue destacando la mesa asignada.
