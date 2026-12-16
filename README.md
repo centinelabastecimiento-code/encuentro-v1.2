@@ -1,3 +1,9 @@
+# V8.2 — acceso de emergencia
+
+Si el PIN normal devuelve ADMIN_STORAGE o ADMIN_LIMIT, abre Administración → Acceso de emergencia. Ingresa el PIN de seis números y el ADMIN_PASSWORD largo (mínimo 24 caracteres, aleatorio) ya configurado en Vercel. El acceso normal conserva su límite persistente. El acceso de respaldo exige ambas credenciales y no consulta el archivo de intentos. No uses DATA_SECRET como contraseña. No se altera la nómina, las asistencias, el ciclo ni las variables de entorno. Si Blob completo no responde, el panel no podrá cargar datos aunque la autenticación funcione. En ese caso registra llegadas manualmente en la nómina local hasta recuperar el servicio. No pulses Reset ni reimportes durante el incidente.
+
+Para actualizar desde V8.1, puedes reemplazar solo app/admin/page.js, app/api/admin/login/route.js y lib/admin-auth.js, o el ZIP completo.
+
 # CENEVENTOS V8.1 – Corrección de acceso administrador
 
 Actualiza copiando esta carpeta sobre el repositorio existente (conserva `.git`), Commit to main y Push origin. Espera Ready y abre el dominio de producción. Mantén las variables existentes, especialmente DATA_SECRET, EVENT_ID y la conexión Blob. No se debe usar Reset ni volver a importar para esta corrección.

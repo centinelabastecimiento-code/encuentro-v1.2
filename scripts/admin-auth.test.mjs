@@ -1,5 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {validAdminPin,issueAdminToken,verifyAdminToken,SESSION_MS} from '../lib/admin-auth.js';
+import {validAdminPin,issueAdminToken,verifyAdminToken,SESSION_MS,validEmergencyAccess} from '../lib/admin-auth.js';
 const secret='x'.repeat(32),pin='012345',now=Date.now();
 test('PIN exactamente seis dígitos, incluidos ceros iniciales',()=>{assert(validAdminPin(pin));assert(!validAdminPin('12345'));assert(!validAdminPin('1234567'));assert(!validAdminPin(123456));assert(!validAdminPin('12a456'));});
 test('sesión firmada y caducidad',()=>{const t=issueAdminToken(secret,pin,'evento',now);assert(verifyAdminToken(t,secret,pin,'evento',now));assert(!verifyAdminToken(t,secret,'123456','evento',now));assert(!verifyAdminToken(t,secret,pin,'otro',now));assert(!verifyAdminToken(t+'x',secret,pin,'evento',now));assert(!verifyAdminToken(t,secret,pin,'evento',now+SESSION_MS));assert(!verifyAdminToken(pin,secret,pin,'evento',now));assert(!verifyAdminToken(secret,secret,pin,'evento',now));});
+
+test('respaldo requiere PIN y contraseña larga independientes',()=>{const env={ADMIN_PIN:pin,ADMIN_PASSWORD:secret,DATA_SECRET:'y'.repeat(32)};assert(validEmergencyAccess({pin,recovery:secret},env));assert(!validEmergencyAccess({pin,recovery:'incorrecta'},env));assert(!validEmergencyAccess({pin:'654321',recovery:secret},env));assert(!validEmergencyAccess({pin,recovery:env.DATA_SECRET},env));assert(!validEmergencyAccess({pin,recovery:secret},{ADMIN_PIN:pin,DATA_SECRET:secret}));assert(!validEmergencyAccess({pin,recovery:'123456'},{ADMIN_PIN:pin,ADMIN_PASSWORD:'123456'}));});
